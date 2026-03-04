@@ -25,21 +25,24 @@ onmessage = (msg) => {
       let matchedTargetIndex = -1;
       let matchedModelViewTransform = null;
       let matchedDebugExtra = null;
+      let bestInlierCount = 0;
 
       for (let i = 0; i < interestedTargetIndexes.length; i++) {
         const matchingIndex = interestedTargetIndexes[i];
 
         const { keyframeIndex, screenCoords, worldCoords, debugExtra } = matcher.matchDetection(matchingDataList[matchingIndex], data.featurePoints);
-        matchedDebugExtra = debugExtra;
 
         if (keyframeIndex !== -1) {
-          const modelViewTransform = estimator.estimate({ screenCoords, worldCoords });
+          if (screenCoords.length > bestInlierCount) {
+            const modelViewTransform = estimator.estimate({ screenCoords, worldCoords });
 
-          if (modelViewTransform) {
-            matchedTargetIndex = matchingIndex;
-            matchedModelViewTransform = modelViewTransform;
+            if (modelViewTransform) {
+              bestInlierCount = screenCoords.length;
+              matchedTargetIndex = matchingIndex;
+              matchedModelViewTransform = modelViewTransform;
+              matchedDebugExtra = debugExtra;
+            }
           }
-          break;
         }
       }
 
